@@ -3,3 +3,7 @@ run,config,split,sampling,rep,tool_steps,tool_call_accuracy,right_tool,right_arg
 1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,0,206,100.0,100.0,100.0,100.0,279,99.64,99.79
 1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,1,206,99.03,99.03,99.03,100.0,279,99.64,99.38
 1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,2,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-015824-quality-heldout-stock-0,stock,heldout,greedy,0,449,100.0,100.0,100.0,100.0,637,100.0,100.0
+1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,0,449,99.55,99.55,99.55,100.0,637,100.0,99.82
+1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,1,449,99.55,99.55,99.55,100.0,637,100.0,99.82
+1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,2,449,99.55,99.55,99.55,100.0,637,100.0,99.82

@@ -19,6 +19,9 @@ TRUNK4 = {r"re:.*\.linear_attn\.(in_proj_qkvz|in_proj_qkv|in_proj_z|out_proj)$":
           r"re:.*\.self_attn\.indexer\.index_qk_proj$": "nvfp4_weight_only"}
 EXPERTS4 = {r"re:.*\.mlp\.experts.*": {"weight": "mxfp4", "activation": None}}
 HEAD4 = {r"re:.*lm_head$": {"weight": "int4_per_group_32_asym"}}
+W4 = TRUNK4 | EXPERTS4 | HEAD4
+PROB = {"draft_sample_method": "probabilistic"}  # sample the drafts too, which suits temperature 1.0
+M64, SSM16 = ["--prefix-match-unit", "64"], ["--mamba-ssm-cache-dtype", "float16"]
 DFLASH = {"method": "dflash", "model": "/models/Qwen4-35B-A3B-Dflash2", "num_speculative_tokens": 7, "kv_cache_dtype": "bfloat16",
           "rejection_sample_method": "block", "draft_sample_method": "probabilistic"}
 
@@ -49,6 +52,12 @@ CONFIGS = {
     # combinations
     "w4-mtp2": ("patched", mtp(2), TRUNK4 | EXPERTS4 | HEAD4, []),
     "w4-dflash2": ("patched", DFLASH, TRUNK4 | EXPERTS4 | HEAD4, ["--block-size", "2304"]),
+    "w4-mtp2-prob": ("patched", mtp(2, **PROB), W4, []),
+    "w4-mtp3-prob": ("patched", mtp(3, **PROB), W4, []),
+    "w4-mtp3-prob-m64": ("patched", mtp(3, **PROB), W4, M64),
+    "w4-mtp2-prob-m64-ssm16": ("patched", mtp(2, **PROB), W4, M64 + SSM16),
+    "w4-mtp3-prob-m64-ssm16": ("patched", mtp(3, **PROB), W4, M64 + SSM16),
+    "w4-mtp4-prob-m64-ssm16": ("patched", mtp(4, **PROB), W4, M64 + SSM16),
 }
 
 
