@@ -1,6 +1,7 @@
 """Key-protected live servers for the demo.  modal deploy serve/live_app.py   ...then   modal app stop fas-live
 
-Every /v1 request needs the key in the Modal secret `fas-api-key` (VLLM_API_KEY); vLLM answers 401 without it.
+Only the chat route is reachable, and only with the key in the Modal secret `fas-api-key` (VLLM_API_KEY). serve/gate.py enforces
+that; vLLM itself listens inside the container only, because its own key check does not cover every route.
 Both servers scale to zero after 5 idle minutes.
 """
 import pathlib, sys
@@ -19,10 +20,10 @@ def launch(name):
     import os, subprocess
     import kernel_cache
     from configs import command
-    _, cmd = command(name); cmd[cmd.index("--host") + 1] = "0.0.0.0"
-    env = {k: v for k, v in os.environ.items() if k != "VLLM_SERVER_DEV_MODE"}  # no cache-reset or debug routes on a public address
+    _, cmd = command(name); cmd[cmd.index("--port") + 1] = "8001"
+    env = {k: v for k, v in os.environ.items() if k != "VLLM_SERVER_DEV_MODE"}
     kernel_cache.load(name)
-    return subprocess.Popen(cmd, env=env | kernel_cache.ENV)
+    return [subprocess.Popen(cmd, env=env | kernel_cache.ENV), subprocess.Popen(["python3", "/work/serve/gate.py"], env=env)]
 
 
 @app.server(image=mount(base), **kw)
@@ -31,7 +32,7 @@ class Stock:
     def start(self): self.p = launch("stock")
 
     @modal.exit()
-    def stop(self): self.p.terminate()
+    def stop(self): [p.terminate() for p in self.p]
 
 
 @app.server(image=mount(patched), **kw)
@@ -40,4 +41,4 @@ class Tuned:
     def start(self): self.p = launch("one-user")
 
     @modal.exit()
-    def stop(self): self.p.terminate()
+    def stop(self): [p.terminate() for p in self.p]

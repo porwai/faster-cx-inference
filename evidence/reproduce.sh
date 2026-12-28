@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 modal volume ls fas-models Qwen4-35B-A3B-FP8/PINNED_REVISION.json >/dev/null 2>&1 || modal run serve/download.py
 python3 data/generate.py
 uv run --with aiohttp python3 tests/test_bench.py
+uv run --with aiohttp python3 tests/test_gate.py
 if [ "${1:-full}" = quick ]; then
   modal run serve/bench_app.py::main --config stock,one-user,many-users --plan tune
 else
