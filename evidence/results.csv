@@ -1,1 +1,9 @@
 run,config,split,plan,mode,greedy,users,rep,user_tok_s,decode_tok_s,total_tok_s,ttft_p50_ms,ttft_p95_ms,usd_per_1000_conversations,output_tokens,requests,errors,tokens_per_step,prefix_hit_rate,window_requests,window_s,wall_s,gpu,started_utc
+1228-015042-smoke-tune-stock-0,stock,tune,smoke,natural,False,1,0,129.412,180.182,129.4,143.203,294.569,8.654,2930,42,0,3.133,0.7597,42,22.643,22.643,NVIDIA L40S,2026-12-28T01:50:57
+1228-015042-smoke-tune-stock-0,stock,tune,smoke,natural,False,8,0,33.913,51.588,253.074,746.817,1417.465,4.078,10236,141,0,3.163,0.5442,72,21.796,42.618,NVIDIA L40S,2026-12-28T01:50:57
+1228-015752-quality-tune-stock-0,stock,tune,quality,natural,True,32,0,8.558,48.511,216.584,7018.983,9460.456,3.596,30569,485,0,3.406,0.4436,485,141.142,141.142,NVIDIA L40S,2026-12-28T01:57:59
+1228-015752-quality-tune-stock-0,stock,tune,quality,natural,False,32,0,8.785,44.091,221.547,7333.196,9801.232,3.872,33667,485,0,3.137,0.4401,485,151.963,151.963,NVIDIA L40S,2026-12-28T01:57:59
+1228-015752-quality-tune-stock-0,stock,tune,quality,natural,False,32,1,8.918,45.249,225.077,7512.7,9983.808,3.902,34468,485,0,3.13,0.4383,485,153.139,153.139,NVIDIA L40S,2026-12-28T01:57:59
+1228-015752-quality-tune-stock-0,stock,tune,quality,natural,False,32,2,8.782,44.336,222.492,7206.521,9686.709,3.818,33341,485,0,3.145,0.441,485,149.852,149.852,NVIDIA L40S,2026-12-28T01:57:59
+1228-015839-smoke-tune-w4-dflash2-1,w4-dflash2,tune,smoke,natural,False,1,0,186.337,265.387,186.314,108.107,249.483,6.622,3228,42,0,2.853,0.7534,42,17.326,17.326,NVIDIA L40S,2026-12-28T01:58:46
+1228-015839-smoke-tune-w4-dflash2-1,w4-dflash2,tune,smoke,natural,False,8,0,66.244,92.376,504.768,276.658,951.891,2.268,11531,141,0,3.056,0.7661,77,12.962,25.793,NVIDIA L40S,2026-12-28T01:58:46

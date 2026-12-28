@@ -22,6 +22,8 @@ def rows():
         for x in s:
             c = x.get("counters", {}); g = lambda k: c.get(f"vllm:{k}_total", 0)
             dr = g("spec_decode_num_drafts")
+            if x["users"] > x["conversations"]:  # summaries written before the client handled this case used an empty window
+                x = x | {"window_s": x["wall_s"], "total_tok_s": x["output_tokens"] / x["wall_s"], "conv_per_s": x["conversations"] / x["wall_s"]}
             yield {**{k: (round(v, 3) if isinstance(v, float) else v) for k, v in x.items() if k in F}, "run": d.name, "config": m["config"], "plan": m["plan"], "gpu": m["gpu"].split(",")[0], "started_utc": m["started_utc"][:19],
                    "usd_per_1000_conversations": round(1000 * m["usd_per_s"] / x["conv_per_s"], 3) if x["conv_per_s"] else None,
                    "tokens_per_step": round(1 + g("spec_decode_num_accepted_tokens") / dr, 3) if dr else None,

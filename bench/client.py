@@ -105,9 +105,9 @@ def pct(v, p):
 
 
 def summarize(rows, users, t0, t1, drained, nconv):
-    """Rates use the steady window: requests finished while every user was still busy (all requests at 1 user)."""
+    """Rates use the steady window: requests finished while every user was still busy (all requests at 1 user, or when there are fewer chats than users)."""
     ok = [r for r in rows if not r["error"]]
-    end = t1 if users == 1 else drained
+    end = t1 if users == 1 or users > nconv else drained  # with fewer chats than users there is no moment when everyone is busy
     w = [r for r in ok if r["t1"] <= end] or ok
     ttft = [(r["t_first"] - r["t0"]) * 1e3 for r in w]
     tok, busy = sum(r["output_tokens"] for r in w), sum(r["t1"] - r["t0"] for r in w)

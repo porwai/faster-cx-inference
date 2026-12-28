@@ -1,0 +1,5 @@
+run,config,split,sampling,rep,tool_steps,tool_call_accuracy,right_tool,right_args,valid_json,reply_steps,no_call_accuracy,all_steps_accuracy
+1228-015752-quality-tune-stock-0,stock,tune,greedy,0,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,0,206,100.0,100.0,100.0,100.0,279,99.64,99.79
+1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,1,206,99.03,99.03,99.03,100.0,279,99.64,99.38
+1228-015752-quality-tune-stock-0,stock,tune,temperature 1.0,2,206,100.0,100.0,100.0,100.0,279,100.0,100.0

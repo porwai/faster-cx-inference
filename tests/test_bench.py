@@ -48,6 +48,7 @@ async def test_client():
     rows, s = await client.level(a, client.load("tune", 8), 4, 0, None)
     assert s["errors"] == 0 and json.loads(rows[0]["tool_calls"][0]["arguments"]) == {"order_id": "TP-1"}
     assert 25 < s["ttft_p50_ms"] < 60 and s["window_requests"] <= s["requests"], s
+    _, s = await client.level(a, client.load("tune", 2), 8, 0, None); assert s["window_s"] == s["wall_s"] and s["total_tok_s"] < 1e4, s
     a.mode = "record"; rows, _ = await client.level(a, client.load("tune", 1), 1, 0, None); e = rows[0]["events"]; a.mode = "speed"
     assert len(e) == 4 and e[0][1] == "call" and e == sorted(e, key=lambda x: x[0]) and rows[0]["total_ms"] >= e[-1][0], e
     L = {f"{c['id']}:{i}": 40 for c in client.load("tune", 2) for i, _, _ in client.steps(c)}
