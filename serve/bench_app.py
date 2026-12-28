@@ -126,13 +126,3 @@ def main(config: str, plan: str = "tune", split: str = "tune", tag: str = ""):
         for n, t in files.items(): (d / n).write_text(t)
         m = json.loads(files["meta.json"]); print("SAVED", d.name, m["status"], f"ready {m.get('ready_s')}s", f"${m['est_usd']}")
         with open(ROOT / "evidence/spend.md", "a") as s: s.write(f"| {m['started_utc'][:16]} | {d.name} | {m['container_s']} | {m['est_usd']:.3f} | {m['status'][:40]} |\n")
-
-
-@app.function(image=mount(patched), cpu=2, memory=8192, timeout=600)
-def check_patched():
-    """CPU-only check that the patched image imports and that both patches are in place."""
-    import subprocess
-    r = subprocess.run(["bash", "-c", "python3 --version; python3 -c \"import vllm; print(vllm.__version__)\" 2>/dev/null | tail -1; "
-        "d=$(python3 -c \"import importlib.util as u,os;print(os.path.dirname(u.find_spec('vllm').origin))\"); grep -c aux_hidden_states $d/models/qwen4_exp/nvidia/model.py; "
-        "grep -c 'isinstance(x, torch.nn.Parameter)' $d/model_executor/kernels/linear/mixed_precision/marlin.py; python3 -c 'import aiohttp; print(\"aiohttp\", aiohttp.__version__)'"], capture_output=True, text=True)
-    print("CHECK", r.stdout, r.stderr[-800:], flush=True)

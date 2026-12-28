@@ -31,15 +31,12 @@ CONFIGS = {
     # one change at a time, all against stock
     "no-prefix-cache": ("stock", mtp(3), None, ["--no-enable-prefix-caching"]),
     "no-spec": ("stock", None, None, []),
-    "mtp1": ("stock", mtp(1), None, []),
     "mtp2": ("stock", mtp(2), None, []),
-    "mtp3-draft4": ("stock", mtp(3, draft_lm_head_quantization="nvfp4"), None, []),
     # FP8 weights plus the drafter leave 1.06 GiB of cache, 0.02 GiB short of one 16k request, hence the shorter limit here only
     "dflash2": ("patched", DFLASH, None, ["--block-size", "2304", "--max-model-len", "12288"]),
     "trunk4": ("stock", mtp(3), TRUNK4, []),
     "experts4": ("stock", mtp(3), EXPERTS4, []),
     "head4": ("patched", mtp(3), HEAD4, []),
-    "slots64": ("stock", mtp(3), None, ["--max-num-seqs", "64"]),
     "replayssm": ("stock", mtp(3), None, ["--use-replayssm"]),
     "batch8k": ("stock", mtp(3), None, ["--max-num-batched-tokens", "8192"]),
     "ssm16": ("stock", mtp(3), None, ["--mamba-ssm-cache-dtype", "float16"]),
@@ -52,8 +49,8 @@ CONFIGS = {
     # the final setup, chosen on the tuning conversations only and fixed before the held-out runs. One setup won at 1, 8 and 32 users.
     "tuned": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--use-replayssm"]),
     # combinations tried on the way there
-    "w4-mtp2": ("patched", mtp(2), TRUNK4 | EXPERTS4 | HEAD4, []),
-    "w4-dflash2": ("patched", DFLASH, TRUNK4 | EXPERTS4 | HEAD4, ["--block-size", "2304"]),
+    "w4-mtp2": ("patched", mtp(2), W4, []),
+    "w4-dflash2": ("patched", DFLASH, W4, ["--block-size", "2304"]),
     "w4-mtp2-prob": ("patched", mtp(2, **PROB), W4, []),
     "w4-mtp3-prob": ("patched", mtp(3, **PROB), W4, []),
     "w4-mtp3-prob-m64": ("patched", mtp(3, **PROB), W4, M64),

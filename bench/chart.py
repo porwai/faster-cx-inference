@@ -22,7 +22,7 @@ for i, u in enumerate(users):
         ax.add_patch(FancyBboxPatch((x - w / 2, 0), w, m, boxstyle="round,pad=0,rounding_size=0.025", mutation_aspect=top / 3.2, fc=c, ec="none", zorder=2))
         ax.add_patch(Rectangle((x - w / 2, 0), w, m * .5, fc=c, ec="none", zorder=2))
         ax.plot([x, x], [lo, hi], color=INK, lw=1.2, zorder=3); ax.text(x, hi + top * .015, f"{m:.0f}", ha="center", va="bottom", color=INK, fontsize=12, fontweight="bold")
-ax.set_xticks(range(3), [f"{u} user{'s' if u > 1 else ''}\n{med[u, 'tuned'][0] / med[u, 'stock'][0]:.2f}x" for u in users], fontsize=12, color=INK)
+ax.set_xticks(range(3), [f"{u} user{'s' if u > 1 else ''}\n{int(100 * med[u, 'tuned'][0] / med[u, 'stock'][0]) / 100:.2f}x" for u in users], fontsize=12, color=INK)
 ax.yaxis.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True); ax.tick_params(length=0); ax.tick_params(axis="y", labelcolor=MUTE, labelsize=10)
 for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
 ax.spines["bottom"].set_color("#bdbdbd")
