@@ -38,14 +38,15 @@ def _run(name, plan, split, tag):
     import os, re, subprocess, time, urllib.request
 
     sys.path.insert(0, "/work/serve")
+    import kernel_cache
     from configs import command
 
     t_start = time.time(); _, cmd = command(name); out = pathlib.Path("/tmp/out"); out.mkdir(exist_ok=True)
     sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
-    env = os.environ | {"VLLM_CACHE_ROOT": "/cache/vllm", "XDG_CACHE_HOME": "/cache/xdg", "TRITON_CACHE_DIR": "/cache/triton", "FLASHINFER_WORKSPACE_BASE": "/cache/fi"}
+    env = os.environ | kernel_cache.ENV; cache_from = kernel_cache.load(name)
     meta = {"config": name, "plan": plan, "split": split, "tag": tag, "started_utc": datetime.datetime.utcnow().isoformat() + "Z", "command": cmd, "image": VLLM,
             "gpu": sh("nvidia-smi --query-gpu=name,driver_version,memory.total,power.limit --format=csv,noheader"), "versions": sh("python3 -c \"import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)\" 2>/dev/null | tail -1"),
-            "cpu": sh("lscpu | grep 'Model name'"), "model_revision": pathlib.Path("/models/Qwen4-35B-A3B-FP8/PINNED_REVISION.json").read_text(), "vllm_env": {k: v for k, v in env.items() if k.startswith("VLLM_")}, "usd_per_s": USD_S}
+            "cpu": sh("lscpu | grep 'Model name'"), "model_revision": pathlib.Path("/models/Qwen4-35B-A3B-FP8/PINNED_REVISION.json").read_text(), "vllm_env": {k: v for k, v in env.items() if k.startswith("VLLM_")}, "usd_per_s": USD_S, "kernel_cache_from": cache_from, "cache_load_s": round(time.time() - t_start, 1)}
     log = open(out / "server.log", "w"); srv = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
     get = lambda p, m="GET": urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000" + p, method=m), timeout=30).read().decode()
     summaries, status = [], "ok"
@@ -55,7 +56,7 @@ def _run(name, plan, split, tag):
             if time.time() - t_start > 1500: raise RuntimeError("server not ready after 1500 s")
             try: get("/health"); break
             except OSError: time.sleep(2)
-        meta["ready_s"] = round(time.time() - t_start, 1); cache.commit()
+        meta["ready_s"] = round(time.time() - t_start, 1); kernel_cache.save(name, cache)
 
         def client(users, convs, copies, rep, mode, greedy, sp, path):
             c = ["python3", "/work/bench/client.py", "--split", sp, "--users", str(users), "--copies", str(copies), "--rep", str(rep), "--mode", mode, "--out", str(path)]

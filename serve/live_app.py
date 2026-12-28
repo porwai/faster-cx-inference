@@ -17,10 +17,12 @@ kw = dict(gpu=GPU, cpu=CPU, memory=MEM_GIB * 1024, port=8000, scaledown_window=3
 
 def launch(name):
     import os, subprocess
+    import kernel_cache
     from configs import command
     _, cmd = command(name); cmd[cmd.index("--host") + 1] = "0.0.0.0"
     env = {k: v for k, v in os.environ.items() if k != "VLLM_SERVER_DEV_MODE"}  # no cache-reset or debug routes on a public address
-    return subprocess.Popen(cmd, env=env | {"VLLM_CACHE_ROOT": "/cache/vllm", "XDG_CACHE_HOME": "/cache/xdg", "TRITON_CACHE_DIR": "/cache/triton", "FLASHINFER_WORKSPACE_BASE": "/cache/fi"})
+    kernel_cache.load(name)
+    return subprocess.Popen(cmd, env=env | kernel_cache.ENV)
 
 
 @app.server(image=mount(base), **kw)
