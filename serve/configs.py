@@ -42,6 +42,8 @@ CONFIGS = {
     "ssm16": ("stock", mtp(3), None, ["--mamba-ssm-cache-dtype", "float16"]),
     # vLLM matches cached prefixes in whole blocks (2,176 tokens for this model) unless told to match in smaller units
     "match64": ("stock", mtp(3), None, ["--prefix-match-unit", "64"]),
+    "match64-junction": ("stock", mtp(3), None, ["--prefix-match-unit", "64", "--enable-mamba-shared-prefix-checkpoint"]),
+    "mtp3-prob": ("stock", mtp(3) | {"draft_sample_method": "probabilistic"}, None, []),
     "autotune": ("stock", mtp(3), None, ["--enable-flashinfer-autotune"]),
     "prefill-graphs": ("stock", mtp(3), None, ["--compilation-config", '{"max_prefill_cudagraph_capture_tokens": 2048}']),
     # combinations
@@ -59,3 +61,7 @@ def command(name):
     if spec: cmd += ["--speculative-config", json.dumps(spec)]
     if quant: cmd += ["--quantization-config", json.dumps({"targets": quant})]
     return image, cmd + extra
+
+
+# Which tuned config serves which load. Chosen on the tuning conversations only.
+TUNED_FOR = {1: "one-user", 8: "many-users", 32: "many-users"}

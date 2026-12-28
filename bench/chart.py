@@ -5,13 +5,14 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT / "serve"))
+from configs import TUNED_FOR
 R = [r for r in csv.DictReader(open(ROOT / "evidence/results.csv")) if r["plan"].startswith("final") and r["split"] == "heldout"]
 INK, MUTE, GRID, STOCK, TUNED = "#191919", "#666666", "#e4e4e4", "#9a9a9a", "#257de0"
 users = [1, 8, 32]; med = {}
 for u in users:
     for side in ("stock", "tuned"):
-        v = [float(r["user_tok_s"]) for r in R if int(r["users"]) == u and (r["config"] == "stock") == (side == "stock")]
+        v = [float(r["user_tok_s"]) for r in R if int(r["users"]) == u and r["config"] == ("stock" if side == "stock" else TUNED_FOR[u])]
         if not v: sys.exit(f"no final {side} runs at {u} users")
         med[u, side] = (st.median(v), min(v), max(v), len(v))
 fig, ax = plt.subplots(figsize=(8, 4.8), dpi=200); plt.rcParams["font.family"] = ["Helvetica Neue", "Arial", "DejaVu Sans"]
