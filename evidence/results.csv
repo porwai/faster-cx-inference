@@ -1,0 +1,1 @@
+run,config,split,plan,mode,greedy,users,rep,user_tok_s,decode_tok_s,total_tok_s,ttft_p50_ms,ttft_p95_ms,usd_per_1000_conversations,output_tokens,requests,errors,tokens_per_step,prefix_hit_rate,window_requests,window_s,wall_s,gpu,started_utc

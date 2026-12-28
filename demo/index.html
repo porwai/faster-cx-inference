@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock vs tuned vLLM</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2321;--mute:#66706c;--line:#dcdad2;--stock:#77807c;--tuned:#0b7a5e;--user:#ecebe4;--warn:#8a5300;--warnbg:#fdf0d8}
+@media (prefers-color-scheme:dark){:root{--bg:#141817;--card:#1d2321;--ink:#eceeea;--mute:#9aa5a0;--line:#323b38;--stock:#9aa5a0;--tuned:#45c69f;--user:#2a3230;--warn:#f3c77b;--warnbg:#3a2d14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{padding:16px 24px 12px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}h1{font-size:19px;margin:0;font-weight:650}header p{margin:0;color:var(--mute);font-size:13px}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}select,button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button.go{background:var(--tuned);color:#fff;border-color:transparent;font-weight:600;cursor:pointer}@media (prefers-color-scheme:dark){button.go{color:#08231b}}button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--tuned);outline-offset:2px}
+.badge{font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--warnbg);color:var(--warn)}.badge.live{background:var(--tuned);color:#fff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 16px}.p{background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.h{padding:12px 16px;border-bottom:1px solid var(--line)}.h b{font-size:16px}.stock .h b{color:var(--stock)}.tuned .h b{color:var(--tuned)}.h small{color:var(--mute);margin-left:8px}
+.m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.m div{font-size:12px;color:var(--mute)}.m span{display:block;font-size:22px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--stock)}.tuned .bar i{background:var(--tuned)}
+.c{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.b{max-width:86%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}.u{align-self:flex-end;background:var(--user)}.a{border:1px solid var(--line)}
+.t{font:12.5px/1.45 ui-monospace,Menlo,monospace;color:var(--mute);border-left:3px solid var(--line);padding:2px 10px;overflow-wrap:anywhere}.t.call{border-color:currentColor;color:var(--ink)}
+footer{padding:0 24px 14px;font-size:12px;color:var(--mute)}@media (max-width:800px){body{height:auto}main{grid-template-columns:1fr}.p{height:70vh}.m span{font-size:18px}}
+</style></head><body>
+<header><div><h1>Same support chat, two servers</h1><p id="sub">Qwen4-35B-A3B on one L40S. One user, whole conversation, as fast as each server can go.</p></div>
+<div class="ctl"><span class="badge" id="badge" role="status">REPLAY</span><label>Mode <select id="mode"><option value="replay">Replay of a recorded run</option><option value="live">Live</option></select></label><label>Chat <select id="conv"></select></label><button class="go" id="go">Start the race</button></div></header>
+<main></main><footer id="foot"></footer>
+<script>
+const $=q=>document.querySelector(q),USD_S=0.000764,P={};
+for(const [k,n] of [["stock","Stock vLLM"],["tuned","Tuned vLLM"]]){const d=document.createElement("section");d.className="p "+k;d.setAttribute("aria-label",n);
+ d.innerHTML=`<div class="h"><b>${n}</b><small class="st">ready</small><div class="m"><div><span class="tps">–</span>tokens/s now</div><div><span class="avg">–</span>tokens/s average</div><div><span class="ttft">–</span>first token</div><div><span class="usd">–</span>GPU cost so far</div></div></div><div class="bar"><i></i></div><div class="c"></div>`;$("main").append(d);P[k]=d}
+let info={live:false,conversations:[]},replay=null,run=0;
+const fmt=x=>x>=100?x.toFixed(0):x.toFixed(1);
+function panel(k,steps){const d=P[k],c=d.querySelector(".c");c.innerHTML="";let tok=0,busy=0,t0=0,win=[];const s=(q,v)=>d.querySelector(q).textContent=v;
+ const add=(cl,t)=>{const e=document.createElement("div");e.className=cl;e.textContent=t;c.append(e);c.scrollTop=1e9;return e};let cur=null,call=null,n0=0;
+ return{user:t=>add("b u",t),tool:t=>add("t","result: "+(t.length>150?t.slice(0,150)+"…":t)),begin(now){t0=now;cur=call=null;n0=0;win=[];s(".st","waiting for first token")},
+ ev(now,kind,text,n){if(!n0&&win.length==0){s(".ttft",(now-t0).toFixed(0)+" ms");s(".st","writing")}n0=n;win.push([now,n]);while(win.length>2&&now-win[0][0]>700)win.shift();
+  const w=win[0],dt=now-w[0];if(dt>60)s(".tps",fmt((n-w[1])/dt*1e3));s(".avg",fmt((tok+n)/(busy+now-t0)*1e3));s(".usd","$"+((busy+now-t0)/1e3*USD_S).toFixed(5));
+  if(kind=="call"){call=call||add("t call","");call.textContent+=text}else if(kind=="text"&&(cur||text.trim())){cur=cur||add("b a","");cur.textContent+=text}c.scrollTop=1e9},
+ end(now,i){tok+=n0;busy+=now-t0;d.querySelector(".bar i").style.width=100*i/steps+"%"},done(){s(".st",`finished in ${(busy/1e3).toFixed(1)} s, ${tok} tokens`)},fail(m){s(".st","stopped: "+m)}}}
+async function play(k,conv,id,src){const as=conv.messages.map((m,i)=>[m,i]).filter(x=>x[0].role=="assistant"),p=panel(k,as.length);let j=0;
+ for(const [i,m] of conv.messages.entries()){if(id!=run)return;if(m.role=="user")p.user(m.content);else if(m.role=="tool")p.tool(m.content);else{const t=performance.now();p.begin(t);await src(k,conv.id,i,j,(kind,text,n)=>{if(id==run)p.ev(performance.now(),kind,text,n)});p.end(performance.now(),++j)}}p.done()}
+async function live(k,c,i,j,on){const r=await fetch(`/api/chat/${k}/${c}/${i}`,{method:"POST"});if(!r.ok)throw Error(await r.text());const rd=r.body.getReader(),de=new TextDecoder;let buf="",n=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=de.decode(value,{stream:true});const L=buf.split("\n");buf=L.pop();for(const l of L){if(!l.startsWith("data: ")||l.includes("[DONE]"))continue;const e=JSON.parse(l.slice(6));if(e.usage)n=e.usage.completion_tokens;const d=e.choices?.[0]?.delta;if(!d)continue;
+  for(const t of d.tool_calls||[])on("call",(t.function?.name?t.function.name+" ":"")+(t.function?.arguments||""),n);if(d.reasoning||d.reasoning_content)on("think","",n);if(d.content)on("text",d.content,n)}}}
+function recorded(rec){return async(k,c,i,j,on)=>{const s=rec[k][j],t0=performance.now();for(const [ms,kind,text,n] of s.events){const w=ms-(performance.now()-t0);if(w>4)await new Promise(r=>setTimeout(r,w));on(kind,text,n)}const w=s.total_ms-(performance.now()-t0);if(w>4)await new Promise(r=>setTimeout(r,w))}}
+function setMode(){const l=$("#mode").value=="live";$("#badge").textContent=l?"LIVE":"REPLAY";$("#badge").className="badge"+(l?" live":"");const o=l?info.conversations:(replay?.races||[]).map(r=>({id:r.conv.id,turns:r.conv.user_turns}));
+ $("#conv").innerHTML=o.map(c=>`<option value="${c.id}">${c.id}, ${c.turns} turns</option>`).join("");$("#go").disabled=!o.length||(l&&!info.live);
+ $("#foot").textContent=l?(info.live?"Live requests to two running servers. The page shows each model's own output; the chat history sent to both servers is the scripted one, so prompts are identical.":"Live mode is off: set STOCK_URL, TUNED_URL and FAS_API_KEY, then restart demo/server.py."):(replay?`Replay of real runs recorded ${replay.recorded_utc.slice(0,10)} at original speed. Source: ${replay.source}. Cost is GPU, CPU and memory time at Modal list price.`:"No recording found at demo/replay.json.")}
+$("#mode").onchange=()=>{run++;setMode()};
+$("#go").onclick=async()=>{const id=++run,l=$("#mode").value=="live",c=$("#conv").value;let conv,src;if(l){conv=await(await fetch("/api/conv/"+c)).json();src=live}else{const r=replay.races.find(r=>r.conv.id==c);conv=r.conv;src=recorded(r)}
+ for(const k of["stock","tuned"])play(k,conv,id,src).catch(e=>P[k].querySelector(".st").textContent="stopped: "+e.message)};
+(async()=>{info=await fetch("/api/info").then(r=>r.json()).catch(()=>info);replay=await fetch("/replay.json").then(r=>r.ok?r.json():null).catch(()=>null);setMode();if(new URLSearchParams(location.search).has("auto"))$("#go").click()})();
+</script></body></html>

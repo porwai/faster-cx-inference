@@ -13,7 +13,7 @@ VLLM = "vllm/vllm-openai@sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6e
 GPU, CPU, MEM_GIB = "L40S", 8, 48
 USD_S = 0.000553 + CPU * 0.0000131 + MEM_GIB * 0.00000222  # modal.com/pricing, read 2026-12-28
 
-base = modal.Image.from_registry(VLLM).entrypoint([]).env({"VLLM_USE_RUST_FRONTEND": "1", "VLLM_SERVER_DEV_MODE": "1", "VLLM_ENGINE_READY_TIMEOUT_S": "1800", "HF_HUB_OFFLINE": "1"})
+base = modal.Image.from_registry(VLLM).entrypoint([]).run_commands("ln -sf $(command -v python3) /usr/local/bin/python").env({"VLLM_USE_RUST_FRONTEND": "1", "VLLM_SERVER_DEV_MODE": "1", "VLLM_ENGINE_READY_TIMEOUT_S": "1800", "HF_HUB_OFFLINE": "1"})
 patched = base.add_local_dir(ROOT / "serve/patches", "/opt/patches", copy=True).run_commands(
     "command -v patch || (apt-get update -qq && apt-get install -y -qq patch)",
     'site=$(python3 -c "import importlib.util as u,os;print(os.path.dirname(os.path.dirname(u.find_spec(\'vllm\').origin)))") && '
