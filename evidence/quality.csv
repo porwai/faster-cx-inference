@@ -7,3 +7,11 @@ run,config,split,sampling,rep,tool_steps,tool_call_accuracy,right_tool,right_arg
 1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,0,449,99.55,99.55,99.55,100.0,637,100.0,99.82
 1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,1,449,99.55,99.55,99.55,100.0,637,100.0,99.82
 1228-015824-quality-heldout-stock-0,stock,heldout,temperature 1.0,2,449,99.55,99.55,99.55,100.0,637,100.0,99.82
+1228-025322-quality-tune-w4-mtp2-0,w4-mtp2,tune,greedy,0,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-025322-quality-tune-w4-mtp2-0,w4-mtp2,tune,temperature 1.0,0,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-025322-quality-tune-w4-mtp2-0,w4-mtp2,tune,temperature 1.0,1,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-025322-quality-tune-w4-mtp2-0,w4-mtp2,tune,temperature 1.0,2,206,99.51,99.51,99.51,100.0,279,99.64,99.59
+1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,greedy,0,206,99.51,99.51,99.51,100.0,279,100.0,99.79
+1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,0,206,99.03,99.03,99.03,100.0,279,100.0,99.59
+1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,1,206,99.51,99.51,99.51,100.0,279,99.64,99.59
+1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,2,206,100.0,100.0,100.0,100.0,279,99.64,99.79

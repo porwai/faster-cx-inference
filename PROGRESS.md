@@ -19,3 +19,4 @@
 - **Scripted history.** Both servers see byte-identical prompts at every step, whatever they answered before.
 - **The live demo endpoint sits behind our own key check** (`serve/gate.py`). vLLM's `--api-key` leaves routes such as `/invocations` open.
 - **Compiled-kernel caches are kept on local disk.** Read from the Modal volume they made one start take about 9 minutes instead of 4. This affects start-up cost only, not measured speed.
+- **Only ECC-on L40S cards count.** Modal hands out two kinds of L40S: 46,068 MiB (ECC on) and 49,140 MiB (ECC off, about 13% faster at decoding, with more room for cache). The runner refuses the second kind. Three early tuning runs (`mtp3-prob`, `batch8k`, `autotune`) landed on ECC-off cards; they stay in `results.csv`, marked by `gpu_mib`, and are not used in any comparison.

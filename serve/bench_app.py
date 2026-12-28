@@ -11,6 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 VLLM = "vllm/vllm-openai@sha256:c2e25b009b8319d13555ef770547208444d6d5d8ab6eed6ef407871863a32ec1"  # tag v0.36.0-x86_64
 GPU, CPU, MEM_GIB = "L40S", 8, 48
+CARD_MIB = "46068"  # Modal has L40S cards with ECC on (46068 MiB) and off (49140 MiB, about 13% faster here). Only ECC-on cards are measured.
 USD_S = 0.000553 + CPU * 0.0000131 + MEM_GIB * 0.00000222  # modal.com/pricing, read 2026-12-28
 
 base = modal.Image.from_registry(VLLM).entrypoint([]).run_commands("ln -sf $(command -v python3) /usr/local/bin/python").env({"VLLM_USE_RUST_FRONTEND": "1", "VLLM_SERVER_DEV_MODE": "1", "VLLM_ENGINE_READY_TIMEOUT_S": "1800", "HF_HUB_OFFLINE": "1"})
@@ -43,10 +44,12 @@ def _run(name, plan, split, tag):
 
     t_start = time.time(); _, cmd = command(name); out = pathlib.Path("/tmp/out"); out.mkdir(exist_ok=True)
     sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
+    card = sh("nvidia-smi --query-gpu=memory.total,ecc.mode.current --format=csv,noheader")
+    if not card.startswith(CARD_MIB): return {"REJECTED": f"{card} after {time.time() - t_start:.0f}s"}
     env = os.environ | kernel_cache.ENV; cache_from = kernel_cache.load(name)
     meta = {"config": name, "plan": plan, "split": split, "tag": tag, "started_utc": datetime.datetime.utcnow().isoformat() + "Z", "command": cmd, "image": VLLM,
             "gpu": sh("nvidia-smi --query-gpu=name,driver_version,memory.total,power.limit --format=csv,noheader"), "versions": sh("python3 -c \"import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)\" 2>/dev/null | tail -1"),
-            "cpu": sh("lscpu | grep 'Model name'"), "model_revision": pathlib.Path("/models/Qwen4-35B-A3B-FP8/PINNED_REVISION.json").read_text(), "vllm_env": {k: v for k, v in env.items() if k.startswith("VLLM_")}, "usd_per_s": USD_S, "kernel_cache_from": cache_from, "cache_load_s": round(time.time() - t_start, 1)}
+            "card": card, "cpu": sh("lscpu | grep 'Model name'"), "model_revision": pathlib.Path("/models/Qwen4-35B-A3B-FP8/PINNED_REVISION.json").read_text(), "vllm_env": {k: v for k, v in env.items() if k.startswith("VLLM_")}, "usd_per_s": USD_S, "kernel_cache_from": cache_from, "cache_load_s": round(time.time() - t_start, 1)}
     log = open(out / "server.log", "w"); srv = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
     get = lambda p, m="GET": urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000" + p, method=m), timeout=30).read().decode()
     summaries, status = [], "ok"
@@ -109,7 +112,13 @@ def main(config: str, plan: str = "tune", split: str = "tune", tag: str = ""):
         calls.append((c, i, f.spawn(c, plan, split, tag)))
     for c, i, h in calls:
         d = ROOT / "evidence/raw" / f"{stamp}-{plan}-{split}-{c}{'-' + tag if tag else ''}-{i}"; d.mkdir(parents=True)
-        try: files = h.get()
+        try:
+            files = h.get(); f = stock if command(c)[0] == "stock" else patched_vllm; tries = 0
+            while "REJECTED" in files:  # a different kind of L40S: ask for another container
+                print("REJECTED", c, files["REJECTED"], flush=True); tries += 1
+                with open(ROOT / "evidence/spend.md", "a") as s: s.write(f"| {datetime.datetime.utcnow().isoformat()[:16]} | {d.name} | 15 | {15 * USD_S:.3f} | card refused: {files['REJECTED']} |\n")
+                if tries > 8: raise RuntimeError("no ECC-on L40S after 9 tries")
+                files = f.remote(c, plan, split, tag)
         except Exception as e: (d / "ERROR.txt").write_text(f"{type(e).__name__}: {e}"); print("ERROR", c, str(e)[:400]); continue
         for n, t in files.items(): (d / n).write_text(t)
         m = json.loads(files["meta.json"]); print("SAVED", d.name, m["status"], f"ready {m.get('ready_s')}s", f"${m['est_usd']}")

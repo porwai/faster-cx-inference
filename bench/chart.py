@@ -7,7 +7,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT / "serve"))
 from configs import TUNED_FOR
-R = [r for r in csv.DictReader(open(ROOT / "evidence/results.csv")) if r["plan"].startswith("final") and r["split"] == "heldout"]
+R = [r for r in csv.DictReader(open(ROOT / "evidence/results.csv")) if r["plan"].startswith("final") and r["split"] == "heldout" and r["gpu_mib"] == "46068"]
 INK, MUTE, GRID, STOCK, TUNED = "#191919", "#666666", "#e4e4e4", "#9a9a9a", "#257de0"
 users = [1, 8, 32]; med = {}
 for u in users:

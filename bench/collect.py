@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "bench"))
 import score
 
 F = ["run", "config", "split", "plan", "mode", "greedy", "users", "rep", "user_tok_s", "decode_tok_s", "total_tok_s", "ttft_p50_ms", "ttft_p95_ms", "usd_per_1000_conversations", "output_tokens", "requests", "errors",
-     "tokens_per_step", "prefix_hit_rate", "window_requests", "window_s", "wall_s", "gpu", "started_utc"]
+     "tokens_per_step", "prefix_hit_rate", "window_requests", "window_s", "wall_s", "gpu", "gpu_mib", "started_utc"]
 
 
 def runs():
@@ -24,7 +24,7 @@ def rows():
             dr = g("spec_decode_num_drafts")
             if x["users"] > x["conversations"]:  # summaries written before the client handled this case used an empty window
                 x = x | {"window_s": x["wall_s"], "total_tok_s": x["output_tokens"] / x["wall_s"], "conv_per_s": x["conversations"] / x["wall_s"]}
-            yield {**{k: (round(v, 3) if isinstance(v, float) else v) for k, v in x.items() if k in F}, "run": d.name, "config": m["config"], "plan": m["plan"], "gpu": m["gpu"].split(",")[0], "started_utc": m["started_utc"][:19],
+            yield {**{k: (round(v, 3) if isinstance(v, float) else v) for k, v in x.items() if k in F}, "run": d.name, "config": m["config"], "plan": m["plan"], "gpu": m["gpu"].split(",")[0], "gpu_mib": int(m["gpu"].split(",")[2].split()[0]), "started_utc": m["started_utc"][:19],
                    "usd_per_1000_conversations": round(1000 * m["usd_per_s"] / x["conv_per_s"], 3) if x["conv_per_s"] else None,
                    "tokens_per_step": round(1 + g("spec_decode_num_accepted_tokens") / dr, 3) if dr else None,
                    "prefix_hit_rate": round(g("prefix_cache_hits") / g("prefix_cache_queries"), 4) if g("prefix_cache_queries") else None}
@@ -44,7 +44,8 @@ def main():
             w = csv.DictWriter(f, list(Q[0])); w.writeheader(); w.writerows(Q)
     groups = {}
     for r in R:
-        if r["mode"] == "speed": groups.setdefault((r["split"], r["users"], r["config"]), []).append(r)
+        if r["mode"] == "speed" and r["gpu_mib"] == 46068: groups.setdefault((r["split"], r["users"], r["config"]), []).append(r)
+    print("runs on ECC-off cards, listed in results.csv but not compared:", sorted({r["config"] for r in R if r["gpu_mib"] != 46068}))
     print(f"{'split':8}{'users':>6} {'config':22}{'n':>3}{'user tok/s':>11}{'min':>8}{'max':>8}{'decode':>8}{'total':>8}{'ttft50':>8}{'ttft95':>8}{'$/1k':>8}{'tok/step':>9}{'hit':>7}{'vs stock':>9}")
     for (sp, u, c), v in sorted(groups.items(), key=lambda k: (k[0][0], k[0][1], -st.median(x["user_tok_s"] for x in k[1]))):
         md = lambda k: st.median(x[k] or 0 for x in v); base = groups.get((sp, u, "stock")); t = [x["user_tok_s"] for x in v]
