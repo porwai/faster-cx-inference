@@ -61,6 +61,8 @@ CONFIGS = {
     "w4x-autotune": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--enable-flashinfer-autotune"]),
     "w4x-junction": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--enable-mamba-shared-prefix-checkpoint"]),
     "w4x-replayssm": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--use-replayssm"]),
+    "w4x-replayssm-batch8k": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--use-replayssm", "--max-num-batched-tokens", "8192"]),
+    "w4x-replayssm-batch8k-mtp4": ("patched", mtp(4, **PROB), W4, M64 + SSM16 + ["--use-replayssm", "--max-num-batched-tokens", "8192"]),
     "w4-mtp4-prob-m64-ssm16": ("patched", mtp(4, **PROB), W4, M64 + SSM16),
 }
 
