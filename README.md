@@ -30,11 +30,7 @@ A faster way to run Qwen4-35B-A3B for customer-support agents, measured on whole
 
 ### Hosted APIs
 
-**Not measured yet.** This section will hold our own measurements of CoreWeave, DeepInfra and Modal: the same chats, one user, three times of day.
-
-Our server has no other users. Hosted APIs serve many customers at once, so this will not be a test of who has the better software. Hosted APIs also charge only for what you use, while a rented GPU costs the same when idle.
-
-For independent speed rankings of hosted APIs, see [modelgrep](https://modelgrep.com/models/qwen/qwen4-35b-a3b) and [Artificial Analysis](https://artificialanalysis.ai/models/qwen4-35b-a3b/providers), which also tests multi-turn agent work. Our server is not listed on either. Screenshots from 2026-12-28 are in [evidence/rankings](evidence/rankings), and [evidence/provider-terms.md](evidence/provider-terms.md) says why these three were chosen.
+I did not test hosted APIs. They serve many customers at once and charge by use, while this server had no other users and a rented GPU costs the same when idle. For independent rankings of hosted APIs for this model, see [modelgrep](https://modelgrep.com/models/qwen/qwen4-35b-a3b) and [Artificial Analysis](https://artificialanalysis.ai/models/qwen4-35b-a3b/providers). This project is not listed on either.
 
 ### qwen4-fast
 
@@ -71,6 +67,17 @@ Each row adds one change to the rows above it. These are tuning runs on 30 other
 **Speculative decoding** means a small helper guesses the next few tokens and the full model checks them all at once. Stock already does it. **Prefix caching** means not reading again what was already read. Stock does that too, in larger steps.
 
 The exact settings are the `tuned` entry in [serve/configs.py](serve/configs.py).
+
+## What I built
+
+- **A support-chat workload:** 100 repeatable synthetic chats with 10 tools and one correct action at every step.
+- **A load generator** that plays whole chats as 1 to 192 users and gives both servers exactly the same history.
+- **A strict tool-call scorer,** and a one-command runner that saves the exact settings and every request of each run.
+- **A key check in front of vLLM,** because vLLM's own API key leaves some routes open.
+- **A guard against mismatched GPUs.** One "1.8x gain" turned out to be a different version of the same card.
+- **A side-by-side demo,** and a test that recomputes the linked results on this page from the raw logs.
+
+[The write-up](docs/writeup.md) explains how each was built and what went wrong.
 
 ## What didn't work
 
@@ -109,10 +116,11 @@ To watch the replay in your browser with no GPU, run `uv run --with aiohttp pyth
 
 | Folder | What is in it |
 |---|---|
-| [bench](bench) | Test client, tool-call scorer, hosted-API comparison |
+| [bench](bench) | Load generator, tool-call scorer, result tables |
 | [data](data) | The synthetic chats and the script that makes them |
 | [demo](demo) | The side-by-side page |
-| [evidence](evidence) | Raw logs, result tables, spend, screenshots |
+| [docs](docs) | The engineering write-up |
+| [evidence](evidence) | Raw logs, result tables, chart, spend |
 | [serve](serve) | Server settings, patches, key-protected live servers |
 | [tests](tests) | Checks, including one that recomputes the linked numbers on this page |
 

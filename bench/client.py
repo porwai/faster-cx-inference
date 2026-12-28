@@ -3,7 +3,6 @@
 speed:   every request is forced to its preset output length (lengths.json), so all configs write equal tokens.
 natural: the model stops by itself; used for tool-call accuracy and to derive lengths.json.
 record:  natural, and every streamed event is kept with its arrival time, for the demo replay.
-hosted:  for public APIs (bench/providers.py): the preset length is an upper limit, because not every API can force a length.
 """
 import argparse, asyncio, hashlib, json, pathlib, statistics as st, time
 
@@ -43,10 +42,8 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
     body = {"model": a.model, "messages": msgs, "tools": TOOLS, "tool_choice": "auto", "stream": True,
             "stream_options": {"include_usage": True}, "seed": seed_of(conv["id"], conv["copy"], idx, rep),
             "chat_template_kwargs": {"reasoning_effort": a.effort}, **(GREEDY if a.greedy else SAMPLING)}
-    hosted = getattr(a, "mode", "") == "hosted"
-    if hosted: body["reasoning_effort"] = body.pop("chat_template_kwargs")["reasoning_effort"]
     if lengths:
-        n = lengths[f"{conv['id']}:{idx}"]; body |= {"max_tokens": n} if hosted else {"max_tokens": n, "ignore_eos": True}
+        n = lengths[f"{conv['id']}:{idx}"]; body |= {"max_tokens": n, "ignore_eos": True}
     else:
         body["max_tokens"] = 2048
     r = {"conv": conv["id"], "copy": conv["copy"], "step": idx, "rep": rep, "expect": expect, "error": None}
@@ -55,8 +52,7 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
     if events is not None: body["stream_options"] = {"include_usage": True, "continuous_usage_stats": True}
     r["t0"] = time.perf_counter()
     try:
-        headers = {"Modal-Routing-Affinity-Key": f"{conv['id']}-{rep}"} if getattr(a, "affinity", False) else None
-        async with session.post(a.url + "/v1/chat/completions", json=body, headers=headers) as resp:
+        async with session.post(a.url + "/v1/chat/completions", json=body) as resp:
             if resp.status != 200:
                 raise RuntimeError(f"HTTP {resp.status}: {(await resp.text())[:300]}")
             async for raw in resp.content:
@@ -93,7 +89,7 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
 
 async def level(a, convs, users, rep, lengths):
     q = asyncio.Queue(); [q.put_nowait(c) for c in convs]; rows = []; drained = [None]
-    async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=0), timeout=aiohttp.ClientTimeout(total=900), read_bufsize=2**20, headers=getattr(a, "headers", None)) as s:
+    async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=0), timeout=aiohttp.ClientTimeout(total=900), read_bufsize=2**20) as s:
         async def user():
             while True:
                 try: c = q.get_nowait()
