@@ -1,7 +1,7 @@
 """Local demo server.  python3 demo/server.py  ->  http://127.0.0.1:8765
 
-Replay mode needs nothing else. Live mode needs STOCK_URL, TUNED_URL, and FAS_API_KEY (the vLLM key) in the environment,
-plus MODAL_KEY and MODAL_SECRET (a Modal proxy token). Keys stay in this process; the browser never sees them.
+Replay mode needs nothing else. Live mode needs STOCK_URL and TUNED_URL (printed by `modal deploy serve/live_app.py`) and the key,
+read from VLLM_API_KEY in the environment or in .env. The key stays in this process; the browser never sees it.
 """
 import json, os, pathlib, sys
 
@@ -12,18 +12,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bench"))
 import client
 
+KEY = os.environ.get("VLLM_API_KEY", "")
+if not KEY and (ROOT / ".env").exists():
+    KEY = next((l.split("=", 1)[1].strip() for l in (ROOT / ".env").read_text().splitlines() if l.startswith("VLLM_API_KEY=")), "")
+
 URLS = {"stock": os.environ.get("STOCK_URL", ""), "tuned": os.environ.get("TUNED_URL", "")}
 CONVS = {c["id"]: c for c in client.load("heldout")}
 
 
-def headers():
-    h = {"Authorization": f"Bearer {os.environ.get('FAS_API_KEY', '')}"}
-    if os.environ.get("MODAL_KEY"): h |= {"Modal-Key": os.environ["MODAL_KEY"], "Modal-Secret": os.environ.get("MODAL_SECRET", "")}
-    return h
-
-
 async def info(_):
-    return web.json_response({"live": all(URLS.values()), "conversations": [{"id": c["id"], "turns": c["user_turns"], "first": c["messages"][0]["content"]} for c in list(CONVS.values())[:12]]})
+    return web.json_response({"live": bool(KEY) and all(URLS.values()), "conversations": [{"id": c["id"], "turns": c["user_turns"], "first": c["messages"][0]["content"]} for c in list(CONVS.values())[:12]]})
 
 
 async def conv(req):
@@ -39,7 +37,7 @@ async def chat(req):
     body = {"model": "qwen4", "messages": msgs, "tools": client.TOOLS, "tool_choice": "auto", "stream": True, "stream_options": {"include_usage": True, "continuous_usage_stats": True},
             "max_tokens": 1024, "seed": client.seed_of(cid, idx), "chat_template_kwargs": {"reasoning_effort": "low"}, **client.SAMPLING}
     out = web.StreamResponse(headers={"Content-Type": "text/event-stream", "Cache-Control": "no-cache"})
-    async with req.app["http"].post(URLS[side].rstrip("/") + "/v1/chat/completions", json=body, headers=headers()) as r:
+    async with req.app["http"].post(URLS[side].rstrip("/") + "/v1/chat/completions", json=body, headers={"Authorization": f"Bearer {KEY}"}) as r:
         if r.status != 200: return web.Response(status=502, text=f"upstream HTTP {r.status}")
         await out.prepare(req)
         async for chunk in r.content.iter_any(): await out.write(chunk)

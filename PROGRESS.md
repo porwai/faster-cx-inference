@@ -7,7 +7,7 @@
 | 3. Tune | done | 15 single changes and 13 combinations on the tuning split. All numbers are in `evidence/results.csv`. |
 | 4. Quality | tuning split done, held-out running | |
 | 5. Final run | running | |
-| 6. Demo | page ready, no real data yet | Replay and live modes checked in a browser against fake local servers. Real recordings come after the final run. |
+| 6. Demo | done | Replay built from real held-out recordings; `evidence/demo.mp4` filmed from it. Live mode tested in a browser against two real servers. From outside, every route returned 401 without the key. |
 | 7. Write-up | not started | |
 
 ## Decisions

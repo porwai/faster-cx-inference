@@ -1,0 +1,39 @@
+[
+ {
+  "users": 1,
+  "requests": 51,
+  "errors": 0,
+  "window_requests": 51,
+  "output_tokens": 3475,
+  "user_tok_s": 291.0969018385782,
+  "user_tok_s_p50": 287.9839407588197,
+  "decode_tok_s": 387.7712378622041,
+  "total_tok_s": 291.0466264684101,
+  "ttft_p50_ms": 47.71872099999541,
+  "ttft_p95_ms": 119.16693500000974,
+  "wall_s": 11.939667681999993,
+  "window_s": 11.939667681999993,
+  "conversations": 4,
+  "conv_per_s": 0.3350176995319829,
+  "mean_prompt_tokens": 4832.019607843137,
+  "cached_tokens": 0,
+  "prompt_tokens": 246433,
+  "split": "heldout",
+  "mode": "record",
+  "rep": 0,
+  "greedy": false,
+  "effort": "low",
+  "counters": {
+   "vllm:num_preemptions_total": 0.0,
+   "vllm:prefix_cache_queries_total": 246433.0,
+   "vllm:prefix_cache_hits_total": 231808.0,
+   "vllm:spec_decode_num_drafts_total": 1067.0,
+   "vllm:spec_decode_num_draft_tokens_total": 3201.0,
+   "vllm:spec_decode_num_accepted_tokens_total": 2439.0,
+   "vllm:spec_decode_num_accepted_tokens_per_pos_total": 709.0,
+   "vllm:spec_decode_num_verified_tokens_total": 3201.0,
+   "vllm:spec_decode_num_verified_tokens_per_pos_total": 1067.0
+  },
+  "finished_utc": "2026-12-28T03:22:55.823380Z"
+ }
+]
