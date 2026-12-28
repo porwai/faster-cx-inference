@@ -39,3 +39,13 @@ Each GPU run uses 8 cores and 48 GiB, so it costs $0.000764/s, or $2.75/h. The e
 | 2026-12-28T02:56 | 1228-022400-tune-tune-stock-12 | 810.3 | 0.619 | ok |
 | 2026-12-28T03:04 | 1228-030250-tune-tune-w4x-junction-2 | 353.5 | 0.270 | ok |
 | 2026-12-28T03:06 | 1228-030250-tune-tune-w4x-replayssm-3 | 325.4 | 0.249 | ok |
+| 2026-12-28T03:02 | 1228-030249-tune-tune-mtp3-prob-0 | 830.3 | 0.635 | ok |
+| 2026-12-28T03:12 | 1228-031213-quality-tune-w4x-replayssm-batch8k-0 | 318.3 | 0.243 | ok |
+| 2026-12-28T03:12 | 1228-031213-quality-tune-w4x-replayssm-batch8k-mtp4-1 | 323.3 | 0.247 | ok |
+| 2026-12-28T03:02 | 1228-030249-tune-tune-batch8k-1 | 890.1 | 0.680 | ok |
+| 2026-12-28T03:02 | 1228-030249-tune-tune-autotune-2 | 805.1 | 0.615 | ok |
+| 2026-12-28T03:12 | 1228-031213-tune-tune-w4x-replayssm-batch8k-0 | 327.6 | 0.250 | ok |
+| 2026-12-28T03:03 | 1228-030249-tune-tune-no-spec-3 | 740.3 | 0.566 | ok |
+| 2026-12-28T03:12 | 1228-031213-tune-tune-w4x-replayssm-batch8k-mtp4-1 | 357.0 | 0.273 | ok |
+| 2026-12-28T03:12 | 1228-031213-tune-tune-w4x-replayssm-batch8k-2 | 317.9 | 0.243 | ok |
+| 2026-12-28T03:12 | 1228-031213-tune-tune-w4x-replayssm-batch8k-mtp4-3 | 328.1 | 0.251 | ok |

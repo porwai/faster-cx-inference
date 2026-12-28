@@ -38,7 +38,7 @@ class Stock:
 @app.server(image=mount(patched), **kw)
 class Tuned:
     @modal.enter()
-    def start(self): self.p = launch("one-user")
+    def start(self): self.p = launch("tuned")
 
     @modal.exit()
     def stop(self): [p.terminate() for p in self.p]

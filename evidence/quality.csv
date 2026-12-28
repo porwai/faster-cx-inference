@@ -15,3 +15,11 @@ run,config,split,sampling,rep,tool_steps,tool_call_accuracy,right_tool,right_arg
 1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,0,206,99.03,99.03,99.03,100.0,279,100.0,99.59
 1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,1,206,99.51,99.51,99.51,100.0,279,99.64,99.59
 1228-025322-quality-tune-w4-mtp3-prob-m64-ssm16-1,w4-mtp3-prob-m64-ssm16,tune,temperature 1.0,2,206,100.0,100.0,100.0,100.0,279,99.64,99.79
+1228-031213-quality-tune-w4x-replayssm-batch8k-0,w4x-replayssm-batch8k,tune,greedy,0,206,99.51,99.51,99.51,100.0,279,100.0,99.79
+1228-031213-quality-tune-w4x-replayssm-batch8k-0,w4x-replayssm-batch8k,tune,temperature 1.0,0,206,99.03,99.03,99.03,100.0,279,100.0,99.59
+1228-031213-quality-tune-w4x-replayssm-batch8k-0,w4x-replayssm-batch8k,tune,temperature 1.0,1,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-031213-quality-tune-w4x-replayssm-batch8k-0,w4x-replayssm-batch8k,tune,temperature 1.0,2,206,99.03,99.03,99.03,100.0,279,99.64,99.38
+1228-031213-quality-tune-w4x-replayssm-batch8k-mtp4-1,w4x-replayssm-batch8k-mtp4,tune,greedy,0,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-031213-quality-tune-w4x-replayssm-batch8k-mtp4-1,w4x-replayssm-batch8k-mtp4,tune,temperature 1.0,0,206,99.51,99.51,99.51,100.0,279,100.0,99.79
+1228-031213-quality-tune-w4x-replayssm-batch8k-mtp4-1,w4x-replayssm-batch8k-mtp4,tune,temperature 1.0,1,206,100.0,100.0,100.0,100.0,279,100.0,100.0
+1228-031213-quality-tune-w4x-replayssm-batch8k-mtp4-1,w4x-replayssm-batch8k-mtp4,tune,temperature 1.0,2,206,99.03,99.03,99.03,100.0,279,99.64,99.38

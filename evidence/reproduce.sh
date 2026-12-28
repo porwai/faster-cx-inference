@@ -10,10 +10,10 @@ python3 data/generate.py
 uv run --with aiohttp python3 tests/test_bench.py
 uv run --with aiohttp python3 tests/test_gate.py
 if [ "${1:-full}" = quick ]; then
-  modal run serve/bench_app.py::main --config stock,one-user,many-users --plan tune
+  modal run serve/bench_app.py::main --config stock,tuned --plan tune
 else
-  modal run serve/bench_app.py::main --config stock,one-user,many-users --plan final --split heldout
-  modal run serve/bench_app.py::main --config stock,one-user,many-users --plan quality --split heldout
+  modal run serve/bench_app.py::main --config stock,tuned --plan final --split heldout
+  modal run serve/bench_app.py::main --config stock,tuned --plan quality --split heldout
 fi
 python3 bench/collect.py
 uv run --with matplotlib python3 bench/chart.py || echo "speed.png needs the full benchmark"

@@ -49,7 +49,9 @@ CONFIGS = {
     "mtp3-prob": ("stock", mtp(3) | {"draft_sample_method": "probabilistic"}, None, []),
     "autotune": ("stock", mtp(3), None, ["--enable-flashinfer-autotune"]),
     "prefill-graphs": ("stock", mtp(3), None, ["--compilation-config", '{"max_prefill_cudagraph_capture_tokens": 2048}']),
-    # combinations
+    # the final setup, chosen on the tuning conversations only and fixed before the held-out runs. One setup won at 1, 8 and 32 users.
+    "tuned": ("patched", mtp(3, **PROB), W4, M64 + SSM16 + ["--use-replayssm"]),
+    # combinations tried on the way there
     "w4-mtp2": ("patched", mtp(2), TRUNK4 | EXPERTS4 | HEAD4, []),
     "w4-dflash2": ("patched", DFLASH, TRUNK4 | EXPERTS4 | HEAD4, ["--block-size", "2304"]),
     "w4-mtp2-prob": ("patched", mtp(2, **PROB), W4, []),
@@ -76,7 +78,3 @@ def command(name):
     if spec: cmd += ["--speculative-config", json.dumps(spec)]
     if quant: cmd += ["--quantization-config", json.dumps({"targets": quant})]
     return image, cmd + extra
-
-
-# Which tuned config serves which load. Chosen on the tuning conversations only.
-TUNED_FOR = {1: "one-user", 8: "many-users", 32: "many-users"}
