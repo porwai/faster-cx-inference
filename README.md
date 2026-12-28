@@ -1,6 +1,6 @@
-# OffHold
+# Faster CX Inference
 
-A faster way to run Qwen4-35B-A3B for customer-support agents, measured on whole support chats with tool calls. It is for teams that host their own model and want quicker replies, or more users on each GPU.
+A faster way to run Qwen4-35B-A3B for customer-support (CX, customer experience) agents, measured on whole support chats with tool calls. It is for teams that host their own model and want quicker replies, or more users on each GPU.
 
 **One user gets [280.2](evidence/raw/1228-031917-final-heldout-tuned-1/summary.json "user_tok_s, 1 user") tokens per second, against [125.2](evidence/raw/1228-031917-final-heldout-stock-0/summary.json "user_tok_s, 1 user") from stock vLLM on the same GPU: [2.23](evidence/raw/1228-031917-final-heldout-tuned-1/summary.json "user_tok_s, 1 user, vs 1228-031917-final-heldout-stock-0")x faster, with no measurable loss in tool-call accuracy.**
 
