@@ -2,6 +2,7 @@
 
 speed:   every request is forced to its preset output length (lengths.json), so all configs write equal tokens.
 natural: the model stops by itself; used for tool-call accuracy and to derive lengths.json.
+record:  natural, and every streamed event is kept with its arrival time, for the demo replay.
 """
 import argparse, asyncio, hashlib, json, pathlib, statistics as st, time
 
@@ -47,6 +48,8 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
         body["max_tokens"] = 2048
     r = {"conv": conv["id"], "copy": conv["copy"], "step": idx, "rep": rep, "expect": expect, "error": None}
     text, think, calls, first, usage, fin = "", "", {}, None, None, None
+    events = [] if getattr(a, "mode", "") == "record" else None
+    if events is not None: body["stream_options"] = {"include_usage": True, "continuous_usage_stats": True}
     r["t0"] = time.perf_counter()
     try:
         async with session.post(a.url + "/v1/chat/completions", json=body) as resp:
@@ -63,6 +66,12 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
                     th = d.get("reasoning") or d.get("reasoning_content") or ""
                     if first is None and (d.get("content") or th or d.get("tool_calls")): first = time.perf_counter()
                     text += d.get("content") or ""; think += th
+                    if events is not None:
+                        ms, n = round((time.perf_counter() - r["t0"]) * 1e3, 1), (usage or {}).get("completion_tokens", 0)
+                        for tc in d.get("tool_calls") or []:
+                            f = tc.get("function") or {}; events.append([ms, "call", (f["name"] + " " if f.get("name") else "") + (f.get("arguments") or ""), n])
+                        if th: events.append([ms, "think", "", n])
+                        if d.get("content"): events.append([ms, "text", d["content"], n])
                     for tc in d.get("tool_calls") or []:
                         s = calls.setdefault(tc.get("index", 0), {"name": "", "arguments": ""}); f = tc.get("function") or {}
                         s["name"] += f.get("name") or ""; s["arguments"] += f.get("arguments") or ""
@@ -74,6 +83,7 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
           "cached_tokens": ((u.get("prompt_tokens_details") or {}).get("cached_tokens")), "finish": fin}
     if not lengths:
         r |= {"text": text, "reasoning": think, "tool_calls": [calls[k] for k in sorted(calls)]}
+    if events is not None: r |= {"events": events, "total_ms": round((r["t1"] - r["t0"]) * 1e3, 1)}
     return r
 
 
@@ -115,7 +125,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--url", default="http://127.0.0.1:8000"); p.add_argument("--model", default="qwen4"); p.add_argument("--split", default="tune")
     p.add_argument("--users", type=int, default=1); p.add_argument("--convs", type=int); p.add_argument("--copies", type=int, default=1)
-    p.add_argument("--rep", type=int, default=0); p.add_argument("--mode", choices=["speed", "natural"], default="speed")
+    p.add_argument("--rep", type=int, default=0); p.add_argument("--mode", choices=["speed", "natural", "record"], default="speed")
     p.add_argument("--greedy", action="store_true"); p.add_argument("--effort", default="low"); p.add_argument("--out", required=True)
     a = p.parse_args()
     lengths = json.loads((ROOT / "data/lengths.json").read_text()) if a.mode == "speed" else None
