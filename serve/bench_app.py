@@ -31,6 +31,9 @@ PLANS = {
     "tune": [(1, 6, 1, 1, "speed", False), (8, 24, 1, 1, "speed", False), (32, 30, 2, 1, "speed", False)],
     "quality": [(32, None, 1, 1, "natural", True), (32, None, 1, 3, "natural", False)],
     "record": [(1, 4, 1, 1, "record", False)],
+    # how many busy users stay above 15 tokens/s each; measured after the setup was fixed, not used to tune it
+    "capacity": [(64, None, 2, 1, "speed", False), (96, None, 3, 1, "speed", False), (128, None, 4, 1, "speed", False), (192, None, 6, 1, "speed", False)],
+    "capacity-stock": [(12, None, 1, 1, "speed", False), (16, None, 1, 1, "speed", False), (24, None, 1, 1, "speed", False)],
     "final": [(1, None, 1, 3, "speed", False), (8, None, 1, 3, "speed", False), (32, None, 1, 3, "speed", False)],
 }
 
