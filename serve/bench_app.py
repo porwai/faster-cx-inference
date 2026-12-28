@@ -118,6 +118,7 @@ def main(config: str, plan: str = "tune", split: str = "tune", tag: str = ""):
 def check_patched():
     """CPU-only check that the patched image imports and that both patches are in place."""
     import subprocess
-    return subprocess.run(["bash", "-c", "python3 --version; python3 -c \"import vllm; print(vllm.__version__)\" 2>/dev/null | tail -1; "
+    r = subprocess.run(["bash", "-c", "python3 --version; python3 -c \"import vllm; print(vllm.__version__)\" 2>/dev/null | tail -1; "
         "d=$(python3 -c \"import importlib.util as u,os;print(os.path.dirname(u.find_spec('vllm').origin))\"); grep -c aux_hidden_states $d/models/qwen4_exp/nvidia/model.py; "
-        "grep -c 'isinstance(x, torch.nn.Parameter)' $d/model_executor/kernels/linear/mixed_precision/marlin.py; python3 -c 'import aiohttp; print(\"aiohttp\", aiohttp.__version__)'"], capture_output=True, text=True).stdout
+        "grep -c 'isinstance(x, torch.nn.Parameter)' $d/model_executor/kernels/linear/mixed_precision/marlin.py; python3 -c 'import aiohttp; print(\"aiohttp\", aiohttp.__version__)'"], capture_output=True, text=True)
+    print("CHECK", r.stdout, r.stderr[-800:], flush=True)

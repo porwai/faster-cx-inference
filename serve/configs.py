@@ -36,6 +36,8 @@ CONFIGS = {
     "experts4": ("stock", mtp(3), EXPERTS4, []),
     "head4": ("patched", mtp(3), HEAD4, []),
     "slots64": ("stock", mtp(3), None, ["--max-num-seqs", "64"]),
+    "replayssm": ("stock", mtp(3), None, ["--use-replayssm"]),
+    "batch8k": ("stock", mtp(3), None, ["--max-num-batched-tokens", "8192"]),
 }
 
 

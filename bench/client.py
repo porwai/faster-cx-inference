@@ -42,7 +42,7 @@ async def one(session, a, conv, idx, msgs, expect, rep, lengths):
             "stream_options": {"include_usage": True}, "seed": seed_of(conv["id"], conv["copy"], idx, rep),
             "chat_template_kwargs": {"reasoning_effort": a.effort}, **(GREEDY if a.greedy else SAMPLING)}
     if lengths:
-        n = lengths[f"{conv['id']}:{idx}"]; body |= {"max_tokens": n, "min_tokens": n, "ignore_eos": True}
+        n = lengths[f"{conv['id']}:{idx}"]; body |= {"max_tokens": n, "ignore_eos": True}
     else:
         body["max_tokens"] = 2048
     r = {"conv": conv["id"], "copy": conv["copy"], "step": idx, "rep": rep, "expect": expect, "error": None}

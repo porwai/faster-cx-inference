@@ -140,7 +140,7 @@ def build(i, rng):
 
     # turn 1 and 2: identify, then list orders
     user(rng.choice([f"Hi there, I need some help with my account. My email is {email}.", f"Hello, {first} {last} here, {email}. I've got a few things to sort out.",
-                     f"Hey, can you pull up my account? It's under {email}", f"Good morning. I'd like to go over some orders. You should have me as {email}."]))
+                     f"Hey, can you pull up my account? It's under {email}", f"Good morning. I need a hand with a couple of things. You should have me as {email}."]))
     call("lookup_customer", {"email": email}, {"customer_id": cus, "name": f"{first} {last}", "email": email, "member_since": f"20{rng.randint(19, 25)}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}", "tier": rng.choice(["standard", "plus"]),
          "default_address": ship_addr, "subscriptions": [{"subscription_id": sub, "product": "Pantry Box", "status": sub_state, "price_cents": 3400, "next_box": "2027-01-05" if sub_state == "active" else None}], "notes": rng.choice(["", "Prefers email over phone.", "Left a 5-star review in October.", "Asked for plastic-free packaging."]), "open_tickets": 0})
     say(rng.choice([f"Thanks, {first}, I have your account open. What can I do for you?", f"Hello {first}, I found your account. How can I help today?"]))

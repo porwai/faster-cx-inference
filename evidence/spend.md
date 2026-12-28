@@ -5,3 +5,4 @@ Each GPU run uses 8 cores and 48 GiB, so it costs $0.000764/s, or $2.75/h. The e
 
 | started (UTC) | run | seconds | est. USD | status |
 |---|---|---|---|---|
+| 2026-12-28T01:50 | 1228-015042-smoke-tune-stock-0 | 362.2 | 0.277 | ok |
