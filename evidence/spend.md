@@ -1,0 +1,7 @@
+# Modal spend
+
+Limit: $60. Rates read from modal.com/pricing on 2026-12-28: L40S $0.000553/s, CPU $0.0000131/core/s, memory $0.00000222/GiB/s.
+Each GPU run uses 8 cores and 48 GiB, so it costs $0.000764/s, or $2.75/h. The estimate covers the run itself, not container start.
+
+| started (UTC) | run | seconds | est. USD | status |
+|---|---|---|---|---|

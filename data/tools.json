@@ -1,0 +1,306 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "lookup_customer",
+   "description": "Find a customer record by email address.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string",
+      "description": "Email address exactly as the customer wrote it, in lower case."
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "list_orders",
+   "description": "List the recent orders of a customer, newest first, with items, prices and tracking numbers.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "customer_id": {
+      "type": "string",
+      "description": "Customer id from the customer record, for example cus_ab12cd."
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "processing",
+       "shipped",
+       "delivered",
+       "cancelled"
+      ],
+      "description": "Only return orders with this status. Leave out for all orders."
+     }
+    },
+    "required": [
+     "customer_id"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "track_shipment",
+   "description": "Get the live carrier status and expected delivery date of a parcel.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tracking_number": {
+      "type": "string",
+      "description": "Carrier tracking number from the order."
+     }
+    },
+    "required": [
+     "tracking_number"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "create_return",
+   "description": "Start a return for one item and email the return label to the customer.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order number, for example TP-123456."
+     },
+     "sku": {
+      "type": "string",
+      "description": "SKU of the item to return."
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "changed_mind",
+       "wrong_size",
+       "not_as_described",
+       "arrived_late"
+      ],
+      "description": "Reason code."
+     }
+    },
+    "required": [
+     "order_id",
+     "sku",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "issue_refund",
+   "description": "Refund an item to the original payment method without a return.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order number, for example TP-123456."
+     },
+     "sku": {
+      "type": "string",
+      "description": "SKU of the item to refund."
+     },
+     "amount_cents": {
+      "type": "integer",
+      "description": "Amount in cents.",
+      "minimum": 1
+     },
+     "reason": {
+      "type": "string",
+      "enum": [
+       "damaged",
+       "defective",
+       "missing_item"
+      ],
+      "description": "Reason code."
+     }
+    },
+    "required": [
+     "order_id",
+     "sku",
+     "amount_cents",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "update_shipping_address",
+   "description": "Change the delivery address of an order that is still processing.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order number."
+     },
+     "line1": {
+      "type": "string",
+      "description": "Street and number, with flat or unit if given."
+     },
+     "city": {
+      "type": "string",
+      "description": "City."
+     },
+     "region": {
+      "type": "string",
+      "description": "State, province or county."
+     },
+     "postal_code": {
+      "type": "string",
+      "description": "Postal code."
+     },
+     "country": {
+      "type": "string",
+      "description": "Two-letter ISO country code."
+     }
+    },
+    "required": [
+     "order_id",
+     "line1",
+     "city",
+     "region",
+     "postal_code",
+     "country"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "cancel_order",
+   "description": "Cancel an order that is still processing.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "description": "Order number."
+     }
+    },
+    "required": [
+     "order_id"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "update_subscription",
+   "description": "Pause, resume or cancel a Pantry Box subscription.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "subscription_id": {
+      "type": "string",
+      "description": "Subscription id from the customer record."
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "pause",
+       "resume",
+       "cancel"
+      ],
+      "description": "What to do."
+     }
+    },
+    "required": [
+     "subscription_id",
+     "action"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "search_help_center",
+   "description": "Search product guides for assembly, cleaning and usage instructions.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "Short search phrase."
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "escalate_to_human",
+   "description": "Hand the conversation to a person.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "type": "string",
+      "enum": [
+       "safety",
+       "legal",
+       "billing",
+       "logistics",
+       "support_lead"
+      ],
+      "description": "Team."
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "high",
+       "urgent"
+      ],
+      "description": "Priority."
+     },
+     "summary": {
+      "type": "string",
+      "description": "One or two sentences for the next person."
+     }
+    },
+    "required": [
+     "team",
+     "priority",
+     "summary"
+    ],
+    "additionalProperties": false
+   }
+  }
+ }
+]
